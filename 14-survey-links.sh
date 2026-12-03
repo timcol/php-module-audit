@@ -36,7 +36,8 @@ while read -r h; do
   title=$(grep -oiE '<title>[^<]*' "$f" | head -1 | sed 's/<title>//I' | cut -c1-60)
   state=live
   grep -qiE 'survey (is|has been) (closed|offline|inactive)|no longer (active|available)|not active|survey has expired' "$f" && state=closed
-  mods=$(grep -oE 'ExternalModules\.[A-Za-z0-9_\\.]+' "$f" | grep -vE '^ExternalModules\.(csrfToken|Settings)$' | sort -u | paste -sd, -)
+  mods=$( { grep -oE '/modules/[A-Za-z0-9_-]+_v[0-9][^/"'"'"' ]*' "$f" | sed -E 's#/modules/##; s#_v[0-9].*##'
+            grep -oE '[?&;]prefix=[A-Za-z0-9_-]+' "$f" | cut -d= -f2; } | sort -u | paste -sd, -)
   hit=""; grep -q "$LOOK_FOR" "$f" && hit="  <== contains '$LOOK_FOR'"
   echo "$h  http=$code  $state  [$title]  ${mods:-no module JS}$hit" | tee -a "$OUT/survey-modules.txt"
   sleep "$DELAY"
