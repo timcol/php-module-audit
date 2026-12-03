@@ -11,11 +11,14 @@ REDCAP=${REDCAP:-$T}
 
 # ---------- 1. config.json surface ----------
 mkdir -p "$OUT/configs"
-grep -E "^${T//./\\.}${BASE}[^/]+/config\.json$" "$OUT/files.txt" > "$OUT/configs.txt"
+# every module folder, listed or not (folders with an index.php hide their listing but still serve config.json)
+sed -E 's#/$##' "$OUT/modules.txt" | sed "s#^#$T$BASE#; s#\$#/config.json#" > "$OUT/configs.txt"
 echo "config.json files: $(wc -l < "$OUT/configs.txt")"
 while read -r u; do
   m=${u#"$T$BASE"}; m=${m%/config.json}
+  [[ -s $OUT/configs/$m.json ]] && jq -e . "$OUT/configs/$m.json" >/dev/null 2>&1 && continue   # already have it
   curl -s -m 10 "${EXTRA[@]}" -o "$OUT/configs/$m.json" "$u"
+  jq -e . "$OUT/configs/$m.json" >/dev/null 2>&1 || { echo "no usable config.json: $m" >&2; rm -f "$OUT/configs/$m.json"; }
 done < "$OUT/configs.txt"
 
 # module  kind  item
