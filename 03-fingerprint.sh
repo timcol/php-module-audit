@@ -4,7 +4,7 @@
 set -u
 source "$(dirname "$0")/common.sh"
 
-grep -iE '/(composer\.json|package\.json|readme[^/]*|changelog[^/]*|[^/]*\.xml|info\.yml|version[^/]*)$' \
+grep -iE '/(composer\.json|config\.json|package\.json|readme[^/]*|changelog[^/]*|[^/]*\.xml|info\.yml|version[^/]*)$' \
   "$OUT/files.txt" > "$OUT/meta.txt"
 
 while read -r u; do
