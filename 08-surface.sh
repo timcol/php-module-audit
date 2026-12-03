@@ -39,10 +39,11 @@ cut -d' ' -f2 "$OUT/surface.txt" | sort | uniq -c | sort -rn
 echo "--- no-auth pages and actions (newest version of each module first)"
 grep -E ' (no-auth-pages|no-auth-ajax-actions|api-actions) ' "$OUT/surface.txt" | sort -V -r | awk '{print "  " $0}'
 
-# Wrapper URLs for no-auth pages (prefix = folder name without _vX.Y.Z)
+# Wrapper URLs for no-auth pages (prefix = folder name without _vX.Y.Z).
+# Page names are used exactly as declared: REDCap only matches the literal config entry (with or without .php).
 grep ' no-auth-pages ' "$OUT/surface.txt" | while read -r m _ p; do
   prefix=${m%_v[0-9]*}
-  echo "$REDCAP/api/?type=module&prefix=$prefix&page=${p%.php}&NOAUTH   # $m"
+  echo "$REDCAP/api/?type=module&prefix=$prefix&page=$p&NOAUTH   # $m"
 done | sort -u > "$OUT/noauth-urls.txt"
 echo "NOAUTH wrapper URLs: $OUT/noauth-urls.txt ($(wc -l < "$OUT/noauth-urls.txt"))"
 
